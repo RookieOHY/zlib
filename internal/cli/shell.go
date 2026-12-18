@@ -56,6 +56,8 @@ type shellModel struct {
 	deliveryReturn  *downloadModel
 	kindlePath      string
 	booxPath        string
+	ireaderPath     string
+	hanwangPath     string
 	wereadPath      string // file waiting for WeRead import, kept across login
 	loginForm       *inlineForm
 	loginCancel     context.CancelFunc
@@ -111,6 +113,8 @@ var shellCommands = []shellCommand{
 	{"kindle", "Send a file to Kindle"},
 	{"weread", "Import a file into WeRead"},
 	{"boox", "Send a file to a Boox e-reader"},
+	{"ireader", "Send a file to an iReader e-reader"},
+	{"hanwang", "Send a file to a Hanwang e-reader"},
 	{"quit", "Exit zlib"},
 }
 
@@ -653,6 +657,10 @@ func (m *shellModel) dispatch(value string) tea.Cmd {
 		return m.openWeRead(arg)
 	case "boox":
 		return m.openBoox(arg)
+	case "ireader":
+		return m.openIReader(arg)
+	case "hanwang":
+		return m.openHanwang(arg)
 	}
 	c, err := loadClient()
 	if err != nil {
@@ -778,6 +786,18 @@ func (m *shellModel) completed() tea.Cmd {
 			m.deliveryReturn = new(page)
 			m.booxPath = page.savedPath
 			return m.open("boox-confirm", shellConfirm{title: "Send to Boox?", detail: filepath.Base(page.savedPath), action: "Send"})
+		} else if page.sendToIReader {
+			page.sendToIReader = false
+			page.completeAction = 0
+			m.deliveryReturn = new(page)
+			m.ireaderPath = page.savedPath
+			return m.open("ireader-confirm", shellConfirm{title: "Send to iReader?", detail: filepath.Base(page.savedPath), action: "Send"})
+		} else if page.sendToHanwang {
+			page.sendToHanwang = false
+			page.completeAction = 0
+			m.deliveryReturn = new(page)
+			m.hanwangPath = page.savedPath
+			return m.open("hanwang-confirm", shellConfirm{title: "Send to Hanwang?", detail: filepath.Base(page.savedPath), action: "Send"})
 		} else {
 			m.deliveryReturn = nil
 			m.restore()
@@ -793,6 +813,10 @@ func (m *shellModel) completed() tea.Cmd {
 				return m.returnToDownloadCompletion(noticeError, "WeRead import failed")
 			} else if m.kind == "boox-error" {
 				return m.returnToDownloadCompletion(noticeError, "Boox send failed")
+			} else if m.kind == "ireader-error" {
+				return m.returnToDownloadCompletion(noticeError, "iReader send failed")
+			} else if m.kind == "hanwang-error" {
+				return m.returnToDownloadCompletion(noticeError, "Hanwang send failed")
 			}
 			return m.returnToDownloadCompletion(noticeError, "Kindle send failed")
 		}
@@ -833,6 +857,10 @@ func (m *shellModel) completed() tea.Cmd {
 			return m.saveKindle(page.fields)
 		case "boox-config":
 			return m.saveBoox(page.fields)
+		case "ireader-config":
+			return m.saveIReader(page.fields)
+		case "hanwang-config":
+			return m.saveHanwang(page.fields)
 		case "kindle-password":
 			if err := saveKindleSMTPPassword(page.fields[0].value); err != nil {
 				page.accepted = false
@@ -849,6 +877,10 @@ func (m *shellModel) completed() tea.Cmd {
 				return m.importWeRead(page.path)
 			} else if m.kind == "boox-file" {
 				return m.sendBoox(page.path)
+			} else if m.kind == "ireader-file" {
+				return m.sendIReader(page.path)
+			} else if m.kind == "hanwang-file" {
+				return m.sendHanwang(page.path)
 			}
 			return m.sendKindle(page.path)
 		}
@@ -882,6 +914,28 @@ func (m *shellModel) completed() tea.Cmd {
 			m.openInfo("Sent to Boox", "File\n"+bookCell(path)+"\n\nDevice\n"+bookCell(page.cfg.IP)+"\n\nLanded in\n"+bookCell(mode))
 		}
 		return nil
+	case ireaderSendModel:
+		if page.err != nil {
+			m.commandErr = page.err
+			return m.open("ireader-error", shellErrorModel{title: "iReader send failed", subtitle: bookCell(page.filePath), detail: page.err.Error()})
+		} else if m.deliveryReturn != nil {
+			return m.returnToDownloadCompletion(noticeSuccess, "Sent to iReader")
+		} else {
+			path, _ := filepath.Abs(page.filePath)
+			m.openInfo("Sent to iReader", "File\n"+bookCell(path)+"\n\nDevice\n"+bookCell(page.cfg.IP))
+		}
+		return nil
+	case hanwangSendModel:
+		if page.err != nil {
+			m.commandErr = page.err
+			return m.open("hanwang-error", shellErrorModel{title: "Hanwang send failed", subtitle: bookCell(page.filePath), detail: page.err.Error()})
+		} else if m.deliveryReturn != nil {
+			return m.returnToDownloadCompletion(noticeSuccess, "Sent to Hanwang")
+		} else {
+			path, _ := filepath.Abs(page.filePath)
+			m.openInfo("Sent to Hanwang", "File\n"+bookCell(path)+"\n\nDevice\n"+bookCell(page.cfg.IP))
+		}
+		return nil
 	case shellConfirm:
 		if page.confirmed {
 			switch m.kind {
@@ -902,13 +956,17 @@ func (m *shellModel) completed() tea.Cmd {
 				return m.sendKindle(m.kindlePath)
 			case "boox-confirm":
 				return m.sendBoox(m.booxPath)
+			case "ireader-confirm":
+				return m.sendIReader(m.ireaderPath)
+			case "hanwang-confirm":
+				return m.sendHanwang(m.hanwangPath)
 			case "weread-confirm":
 				return m.importWeRead(m.wereadPath)
 			case "weread-logout":
 				return m.logoutWeRead()
 			}
 		}
-		if (m.kind == "kindle-confirm" || m.kind == "weread-confirm" || m.kind == "boox-confirm") && m.deliveryReturn != nil {
+		if (m.kind == "kindle-confirm" || m.kind == "weread-confirm" || m.kind == "boox-confirm" || m.kind == "ireader-confirm" || m.kind == "hanwang-confirm") && m.deliveryReturn != nil {
 			return m.returnToDownloadCompletion(noticeInfo, "")
 		}
 	}

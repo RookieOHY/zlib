@@ -343,8 +343,8 @@ func TestShellDownloadKindleRejectsUnsupportedFile(t *testing.T) {
 	if strings.Contains(ansi.Strip(m.View().Content), "Send to Kindle") {
 		t.Fatal("unsupported file still offers Kindle delivery")
 	}
-	if got := m.page.(downloadModel).completeActions(); !slices.Equal(got, []string{actionBack, actionSendToBoox}) {
-		t.Fatalf("fb2 actions = %v, want Back and Boox only", got)
+	if got := m.page.(downloadModel).completeActions(); !slices.Equal(got, []string{actionBack, actionSendToBoox, actionSendToIReader, actionSendToHanwang}) {
+		t.Fatalf("fb2 actions = %v, want Back, Boox, iReader and Hanwang", got)
 	}
 	m, cmd := shellStep(m, key("enter"))
 	m, _ = shellStep(m, cmd())

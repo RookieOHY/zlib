@@ -81,6 +81,9 @@ For Kindle, Reset clears an address or restores the default SMTP host or port.
 
 Network and download changes are saved to `~/.config/zlib/.env`, preserving unrelated settings.
 Kindle address and SMTP server settings are saved to `~/.config/zlib/kindle.json`.
+Local-network reader addresses are saved to `~/.config/zlib/boox.json`,
+`ireader.json` and `hanwang.json` by `zlib boox config`, `zlib ireader config`
+and `zlib hanwang config`; see [Local-network e-readers](readers.md).
 The UI reports when process or working-directory settings override a saved
 network or download value. It does not change login cookies. If the SMTP password
 is missing when you send to Kindle in the TUI, a masked form saves it to the

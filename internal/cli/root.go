@@ -214,6 +214,8 @@ func init() {
 	rootCmd.AddCommand(doctorCmd)
 	rootCmd.AddCommand(kindleCmd)
 	rootCmd.AddCommand(booxCmd)
+	rootCmd.AddCommand(ireaderCmd)
+	rootCmd.AddCommand(hanwangCmd)
 	rootCmd.AddCommand(themeCmd)
 	rootCmd.AddCommand(tuiCmd)
 	rootCmd.AddCommand(versionCmd)

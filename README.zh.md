@@ -31,7 +31,7 @@ Z-Library 命令行工具，你和 AI Agent 都能用。
 📥 **下载** — 查看书籍详情，选择下载目录\
 📖 **发送到 Kindle** — 把文件投递到你的 [Kindle 邮箱](docs/kindle.md)\
 🌏 **导入微信读书** — 把书导入你的[微信读书](docs/weread.md)书架\
-📱 **发送到文石** — 通过 BooxDrop 把文件推送到局域网内的文石阅读器\
+📱 **发送到文石、掌阅、汉王** — 通过 [BooxDrop、WiFi 导入或 WiFi 传书](docs/readers.md)把文件推送到局域网内的阅读器\
 🕒 **用量查看** — 查看每日下载配额\
 🎨 **主题** — 用 `/theme` 切换配色\
 🌐 **网络** — 用 `zlib doctor` 找到可用镜像，可[添加自己信任的镜像](docs/configuration.md#your-own-mirrors)，也支持代理\
@@ -39,7 +39,7 @@ Z-Library 命令行工具，你和 AI Agent 都能用。
 
 ## 安装
 
-> 本仓库是 [heartleo/zlib](https://github.com/heartleo/zlib) 的个人 fork，新增了**发送到文石**功能。
+> 本仓库是 [heartleo/zlib](https://github.com/heartleo/zlib) 的个人 fork，新增了**发送到文石、掌阅、汉王**阅读器的功能。
 > 下文的 Homebrew tap 和 winget 包属于上游；本 fork 请使用安装脚本或 [Releases](https://github.com/RookieOHY/zlib/releases) 页面下载。
 
 macOS / Linux，使用安装脚本（安装到 `/usr/local/bin`，可能需要 `sudo`）：
@@ -118,6 +118,10 @@ zlib search "dune" --ext epub --json --count 10
 | 发送到 [Kindle](docs/kindle.md) | `zlib kindle send ./book.epub` |
 | 导入[微信读书](docs/weread.md)  | `zlib weread import ./book.epub` |
 | 发送到文石（BooxDrop）  | `zlib boox send ./book.epub` |
+| 发送到掌阅（WiFi 导入）  | `zlib ireader send ./book.epub` |
+| 发送到汉王（WiFi 传书）  | `zlib hanwang send ./book.epub` |
+
+设备端操作和局域网扫描见[局域网阅读器](docs/readers.md)。
 
 下载时，将 `id:hash` 替换为结果中书籍的完整 `id`：
 

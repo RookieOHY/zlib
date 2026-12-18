@@ -271,6 +271,8 @@ type downloadModel struct {
 	sendToKindle   bool
 	sendToWeRead   bool
 	sendToBoox     bool
+	sendToIReader  bool
+	sendToHanwang  bool
 	// completeMessage reports a delivery outcome on the completion page.
 	completeMessage string
 	completeTone    noticeTone
@@ -392,9 +394,12 @@ func (m downloadModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.sendToKindle = actions[m.completeAction] == actionSendToKindle
 				m.sendToWeRead = actions[m.completeAction] == actionSendToWeRead
 				m.sendToBoox = actions[m.completeAction] == actionSendToBoox
+				m.sendToIReader = actions[m.completeAction] == actionSendToIReader
+				m.sendToHanwang = actions[m.completeAction] == actionSendToHanwang
 				return m, tea.Quit
 			case "esc", "q", "ctrl+c":
 				m.sendToKindle, m.sendToWeRead, m.sendToBoox = false, false, false
+				m.sendToIReader, m.sendToHanwang = false, false
 				return m, tea.Quit
 			case "left", "shift+tab":
 				m.completeAction = (m.completeAction + len(actions) - 1) % len(actions)
@@ -475,14 +480,24 @@ func (m downloadModel) maxCompleteOffset() int {
 
 // Labels of the download-complete actions.
 const (
-	actionBack         = "Back"
-	actionSendToKindle = "Send to Kindle"
-	actionSendToWeRead = "Send to WeRead"
-	actionSendToBoox   = "Send to Boox"
+	actionBack          = "Back"
+	actionSendToKindle  = "Send to Kindle"
+	actionSendToWeRead  = "Send to WeRead"
+	actionSendToBoox    = "Send to Boox"
+	actionSendToIReader = "Send to iReader"
+	actionSendToHanwang = "Send to Hanwang"
 )
 
 func (m downloadModel) canSendToKindle() bool {
 	return slices.Contains(kindleAllowedTypes, strings.ToLower(filepath.Ext(m.savedPath)))
+}
+
+func (m downloadModel) canSendToIReader() bool {
+	return slices.Contains(ireaderAllowedTypes, strings.ToLower(filepath.Ext(m.savedPath)))
+}
+
+func (m downloadModel) canSendToHanwang() bool {
+	return slices.Contains(hanwangAllowedTypes, strings.ToLower(filepath.Ext(m.savedPath)))
 }
 
 // completeActions lists Back plus each delivery that accepts the file.
@@ -495,6 +510,12 @@ func (m downloadModel) completeActions() []string {
 		actions = append(actions, actionSendToWeRead)
 	}
 	actions = append(actions, actionSendToBoox)
+	if m.canSendToIReader() {
+		actions = append(actions, actionSendToIReader)
+	}
+	if m.canSendToHanwang() {
+		actions = append(actions, actionSendToHanwang)
+	}
 	return actions
 }
 

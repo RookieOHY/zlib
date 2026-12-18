@@ -48,10 +48,10 @@ func writeTempFile(t *testing.T, name string) string {
 
 func TestDownloadCompleteOffersDeliveriesByFormat(t *testing.T) {
 	tests := map[string][]string{
-		"book.epub": {actionBack, actionSendToKindle, actionSendToWeRead, actionSendToBoox},
-		"book.mobi": {actionBack, actionSendToWeRead, actionSendToBoox},
-		"book.docx": {actionBack, actionSendToKindle, actionSendToBoox},
-		"book.fb2":  {actionBack, actionSendToBoox},
+		"book.epub": {actionBack, actionSendToKindle, actionSendToWeRead, actionSendToBoox, actionSendToIReader, actionSendToHanwang},
+		"book.mobi": {actionBack, actionSendToWeRead, actionSendToBoox, actionSendToIReader, actionSendToHanwang},
+		"book.docx": {actionBack, actionSendToKindle, actionSendToBoox, actionSendToIReader, actionSendToHanwang},
+		"book.fb2":  {actionBack, actionSendToBoox, actionSendToIReader, actionSendToHanwang},
 	}
 	for name, want := range tests {
 		m := newDownloadModel("1:abc", "", nil)
@@ -63,14 +63,18 @@ func TestDownloadCompleteOffersDeliveriesByFormat(t *testing.T) {
 
 	m := newDownloadModel("1:abc", "", nil)
 	m.state, m.stayOnComplete, m.savedPath = stateComplete, true, "book.epub"
-	next, _ := m.Update(key("left")) // wraps from Back to Boox, the last action
+	next, _ := m.Update(key("left")) // wraps from Back to Hanwang, the last action
 	m = next.(downloadModel)
-	next, _ = m.Update(key("left")) // another step back lands on WeRead
+	next, _ = m.Update(key("left")) // iReader
+	m = next.(downloadModel)
+	next, _ = m.Update(key("left")) // Boox
+	m = next.(downloadModel)
+	next, _ = m.Update(key("left")) // one more step lands on WeRead
 	m = next.(downloadModel)
 	next, cmd := m.Update(key("enter"))
 	got := next.(downloadModel)
-	if cmd == nil || !got.sendToWeRead || got.sendToKindle || got.sendToBoox {
-		t.Fatalf("WeRead action not chosen: weread=%v kindle=%v boox=%v", got.sendToWeRead, got.sendToKindle, got.sendToBoox)
+	if cmd == nil || !got.sendToWeRead || got.sendToKindle || got.sendToBoox || got.sendToIReader || got.sendToHanwang {
+		t.Fatalf("WeRead action not chosen: weread=%v kindle=%v boox=%v ireader=%v hanwang=%v", got.sendToWeRead, got.sendToKindle, got.sendToBoox, got.sendToIReader, got.sendToHanwang)
 	}
 }
 
@@ -90,8 +94,10 @@ func TestShellDownloadWeReadActionLogsInFirstAndReturns(t *testing.T) {
 	download.bookName = "Book"
 	m.open("download", download)
 
-	m, _ = shellStep(m, key("left")) // wraps from Back to Boox
-	m, _ = shellStep(m, key("left")) // another step lands on WeRead
+	m, _ = shellStep(m, key("left")) // wraps from Back to Hanwang
+	m, _ = shellStep(m, key("left")) // iReader
+	m, _ = shellStep(m, key("left")) // Boox
+	m, _ = shellStep(m, key("left")) // one more step lands on WeRead
 	m, cmd := shellStep(m, key("enter"))
 	if cmd == nil {
 		t.Fatal("WeRead action did not leave the completion page")

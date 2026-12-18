@@ -46,10 +46,32 @@ var (
 		unsupported:  "Unsupported file type. Choose an EPUB, PDF, MOBI, AZW3, TXT, DOCX, FB2, DJVU, CBZ or CBR file.",
 		allowed:      booxAllowedTypes,
 	}
+	ireaderTarget = sendTarget{
+		title:        "Send to iReader",
+		confirmTitle: "Send to iReader?",
+		note:         "Upload this file to your iReader device via WiFi Import.",
+		action:       "Send",
+		unsupported:  "Unsupported file type. Choose an EPUB, PDF, MOBI, AZW3, TXT, DOCX, FB2, DJVU, CBZ or CBR file.",
+		allowed:      ireaderAllowedTypes,
+	}
+	hanwangTarget = sendTarget{
+		title:        "Send to Hanwang",
+		confirmTitle: "Send to Hanwang?",
+		note:         "Upload this file to your Hanwang device via WiFi Transfer.",
+		action:       "Send",
+		unsupported:  "Unsupported file type. Choose an EPUB, PDF, MOBI, AZW3, TXT, DOCX, FB2, DJVU, CBZ or CBR file.",
+		allowed:      hanwangAllowedTypes,
+	}
 )
 
 // booxAllowedTypes lists the document formats BooxDrop accepts.
 var booxAllowedTypes = []string{".epub", ".pdf", ".mobi", ".azw", ".azw3", ".pdb", ".prc", ".fb2", ".fbz", ".txt", ".rtf", ".doc", ".docx", ".odt", ".html", ".htm", ".xhtml", ".chm", ".djvu", ".caj", ".cbr", ".cbz"}
+
+// ireaderAllowedTypes lists the document formats iReader WiFi Import accepts.
+var ireaderAllowedTypes = []string{".epub", ".pdf", ".mobi", ".azw", ".azw3", ".fb2", ".txt", ".rtf", ".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx", ".html", ".htm", ".xhtml", ".chm", ".djvu", ".djv", ".cbr", ".cbz"}
+
+// hanwangAllowedTypes lists the document formats Hanwang WiFi Transfer accepts.
+var hanwangAllowedTypes = []string{".epub", ".pdf", ".mobi", ".azw", ".azw3", ".fb2", ".txt", ".rtf", ".doc", ".docx", ".ppt", ".pptx", ".xls", ".xlsx", ".odt", ".html", ".htm", ".xhtml", ".chm", ".djvu", ".djv", ".cbr", ".cbz"}
 
 // sendFileModel picks a local file to send to target. Only folders and
 // files the target accepts are listed.
@@ -67,6 +89,10 @@ func newKindleFileModel(dir string) sendFileModel { return newSendFileModel(dir,
 func newWeReadFileModel(dir string) sendFileModel { return newSendFileModel(dir, wereadTarget) }
 
 func newBooxFileModel(dir string) sendFileModel { return newSendFileModel(dir, booxTarget) }
+
+func newIReaderFileModel(dir string) sendFileModel { return newSendFileModel(dir, ireaderTarget) }
+
+func newHanwangFileModel(dir string) sendFileModel { return newSendFileModel(dir, hanwangTarget) }
 
 func newSendFileModel(dir string, target sendTarget) sendFileModel {
 	input := textinput.New()

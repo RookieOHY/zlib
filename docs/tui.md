@@ -81,7 +81,9 @@ The shell accepts `/search`, `/favorites`, `/recommended`, `/most-popular`,
 `/history`, `/login`, `/logout`, `/profile`, `/doctor`,
 `/config`, `/config network`, `/config download`, `/config kindle`, `/config weread`, `/theme`, `/kindle`,
 `/kindle config`, `/kindle send <file>`, `/weread`, `/weread import <file>`,
-`/weread login`, `/weread logout` and `/quit`. Use `zlib version`
+`/weread login`, `/weread logout`, `/boox`, `/boox config`, `/boox send <file>`,
+`/ireader`, `/ireader config`, `/ireader send <file>`, `/hanwang`,
+`/hanwang config`, `/hanwang send <file>` and `/quit`. Use `zlib version`
 outside the TUI to check the installed version.
 For automation, use direct commands and their flags, including `--json`.
 To download a selected book in the TUI, press Enter on its list row. To download
@@ -174,7 +176,7 @@ selection style.
 | Download directory | A centered dialog overlays the selected book list. Download here uses the displayed folder; Choose another folder opens the browser. Space selects a folder; e or / edits the path; Esc uses the displayed folder; Ctrl+C cancels. |
 | Theme | Type to filter; ↑/↓ previews; Enter selects; Ctrl+N creates a custom theme; Ctrl+E edits a custom theme or copies a built-in; Ctrl+S saves color edits; Esc cancels or clears the filter |
 | Confirmation | Cancel is selected initially; ←/→ or Tab changes the action; Enter confirms |
-| Download | Esc or Ctrl+C cancels an active transfer. After completion, the page shows the full saved path and Back. Supported file types also show Send to Kindle and Send to WeRead; left/right selects an action and Enter opens it. Up/down scrolls a long path. Kindle sending and WeRead import ask for confirmation and return to the saved-file page; without a WeRead login, the QR login page opens first and the import continues after it. A download failure stays on its own page with r to retry using the same book and directory, or Esc to return. |
+| Download | Esc or Ctrl+C cancels an active transfer. After completion, the page shows the full saved path and Back. Supported file types also show Send to Kindle, Send to WeRead, Send to Boox, Send to iReader and Send to Hanwang; left/right selects an action and Enter opens it. Up/down scrolls a long path. Kindle sending and WeRead import ask for confirmation and return to the saved-file page; without a WeRead login, the QR login page opens first and the import continues after it. Local-network sends ask for confirmation, return to the saved-file page with the outcome, and point to the device config command when no address is saved. A download failure stays on its own page with r to retry using the same book and directory, or Esc to return. |
 
 Passwords are masked. Invalid field values stay in the editor with an error.
 If the SMTP password is missing after Kindle confirmation, a masked form saves
@@ -199,6 +201,11 @@ pages the same way. The login page renders the QR code black on white so it
 scans on dark terminals, offers `r` for a new code after expiry or a declined
 login, and asks for a larger terminal when the code does not fit. Kindle and
 WeRead file pickers open in the default download directory.
+`/boox`, `/ireader` and `/hanwang` (with `config` and `send <file>`) open a
+file picker in the default download directory, confirm the file, and show the
+upload spinner and outcome; the matching `zlib <device>` commands use the same
+transfer helpers. Device addresses are saved in `boox.json`, `ireader.json` and
+`hanwang.json` under `~/.config/zlib/`.
 
 The QR code is drawn with half-block characters, two modules per cell: one
 column and half a row per module, so modules are square on a terminal whose

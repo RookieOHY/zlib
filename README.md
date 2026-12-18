@@ -31,7 +31,7 @@ English | [简体中文](README.zh.md)
 📥 **Download** — view book details and choose a download directory\
 📖 **Send to Kindle** — deliver files to your [Kindle address](docs/kindle.md)\
 🌏 **Send to WeRead** — import books into your [WeRead](docs/weread.md) shelf\
-📱 **Send to Boox** — deliver files to a Boox e-reader over the local network via BooxDrop\
+📱 **Send to Boox, iReader, Hanwang** — deliver files to a local-network e-reader via [BooxDrop, WiFi Import or WiFi Transfer](docs/readers.md)\
 🕒 **Profile** — check your daily download quota\
 🎨 **Themes** — switch color themes with `/theme`\
 🌐 **Network** — find working mirrors with `zlib doctor`, trust [your own mirror](docs/configuration.md#your-own-mirrors), or use a proxy\
@@ -39,7 +39,8 @@ English | [简体中文](README.zh.md)
 
 ## Install
 
-> A personal fork of [heartleo/zlib](https://github.com/heartleo/zlib) adding **Send to Boox**.
+> A personal fork of [heartleo/zlib](https://github.com/heartleo/zlib) adding local-network
+> delivery to **Boox, iReader and Hanwang** e-readers.
 > The Homebrew tap and winget packages below belong to upstream; use the install script or
 > the [Releases](https://github.com/RookieOHY/zlib/releases) page for this fork.
 
@@ -122,6 +123,10 @@ zlib search "dune" --ext epub --json --count 10
 | Send to [Kindle](docs/kindle.md) | `zlib kindle send ./book.epub` |
 | Send to [WeRead](docs/weread.md) | `zlib weread import ./book.epub` |
 | Send to Boox (BooxDrop) | `zlib boox send ./book.epub` |
+| Send to iReader (WiFi Import) | `zlib ireader send ./book.epub` |
+| Send to Hanwang (WiFi Transfer) | `zlib hanwang send ./book.epub` |
+
+See [Local-network e-readers](docs/readers.md) for device setup and scanning.
 
 To download, replace `id:hash` with a book's complete `id` from
 the results:
